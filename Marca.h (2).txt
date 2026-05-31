@@ -1,0 +1,134 @@
+#pragma once
+
+#include "ConexionBD.h"
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+class Marca {
+private:
+    int id_marca;
+    string nombre;
+
+public:
+    Marca() {
+        id_marca = 0;
+        nombre = "";
+    }
+
+    Marca(int id, string nom) {
+        id_marca = id;
+        nombre = nom;
+    }
+
+    void setIdMarca(int id) { id_marca = id; }
+    void setNombre(string nom) { nombre = nom; }
+
+    int getIdMarca() { return id_marca; }
+    string getNombre() { return nombre; }
+
+    void crear() {
+        int q_estado = 0;
+        ConexionBD cn = ConexionBD();
+        cn.abrir_conexion();
+
+        if (cn.getConector()) {
+            string consulta = "INSERT INTO marcas(marca) VALUES ('" + cn.escapar(nombre) + "');";
+            q_estado = mysql_query(cn.getConector(), consulta.c_str());
+
+            if (!q_estado) {
+                cout << "Marca ingresada exitosamente." << endl;
+            }
+            else {
+                cout << "Error al ingresar marca: " << mysql_error(cn.getConector()) << endl;
+            }
+        }
+        else {
+            cout << "Conexion fallida." << endl;
+        }
+
+        cn.cerrar_conexion();
+    }
+
+    void leer() {
+        int q_estado = 0;
+        MYSQL_ROW fila;
+        MYSQL_RES* resultado;
+        ConexionBD cn = ConexionBD();
+        cn.abrir_conexion();
+
+        if (cn.getConector()) {
+            string consulta = "SELECT id_marca, marca FROM marcas ORDER BY id_marca;";
+            q_estado = mysql_query(cn.getConector(), consulta.c_str());
+
+            if (!q_estado) {
+                resultado = mysql_store_result(cn.getConector());
+                cout << "\n----- LISTADO DE MARCAS -----" << endl;
+                cout << "ID | Nombre" << endl;
+
+                while ((fila = mysql_fetch_row(resultado))) {
+                    cout << fila[0] << " | " << fila[1] << endl;
+                }
+
+                mysql_free_result(resultado);
+            }
+            else {
+                cout << "Error al consultar marcas: " << mysql_error(cn.getConector()) << endl;
+            }
+        }
+        else {
+            cout << "Conexion fallida." << endl;
+        }
+
+        cn.cerrar_conexion();
+    }
+
+    void actualizar() {
+        int q_estado = 0;
+        ConexionBD cn = ConexionBD();
+        cn.abrir_conexion();
+
+        if (cn.getConector()) {
+            string id = to_string(id_marca);
+            string consulta = "UPDATE marcas SET marca='" + cn.escapar(nombre) + "' WHERE id_marca=" + id + ";";
+            q_estado = mysql_query(cn.getConector(), consulta.c_str());
+
+            if (!q_estado) {
+                cout << "Marca actualizada exitosamente." << endl;
+            }
+            else {
+                cout << "Error al actualizar marca: " << mysql_error(cn.getConector()) << endl;
+            }
+        }
+        else {
+            cout << "Conexion fallida." << endl;
+        }
+
+        cn.cerrar_conexion();
+    }
+
+    void borrar() {
+        int q_estado = 0;
+        ConexionBD cn = ConexionBD();
+        cn.abrir_conexion();
+
+        if (cn.getConector()) {
+            string id = to_string(id_marca);
+            string consulta = "DELETE FROM marcas WHERE id_marca=" + id + ";";
+            q_estado = mysql_query(cn.getConector(), consulta.c_str());
+
+            if (!q_estado) {
+                cout << "Marca eliminada exitosamente." << endl;
+            }
+            else {
+                cout << "Error al eliminar marca: " << mysql_error(cn.getConector()) << endl;
+            }
+        }
+        else {
+            cout << "Conexion fallida." << endl;
+        }
+
+        cn.cerrar_conexion();
+    }
+};
